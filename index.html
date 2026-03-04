@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Match Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a2e; /* Cool dark background */
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+        }
+        h1 { color: #4ecca3; }
+        .stats {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            gap: 10px;
+        }
+        .card {
+            width: 80px;
+            height: 80px;
+            background-color: #16213e;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+            border: 2px solid #0f3460;
+        }
+        /* Hide the emoji until flipped */
+        .card .emoji {
+            display: none; 
+        }
+        /* Flipped state */
+        .card.flipped {
+            background-color: #4ecca3;
+            transform: rotateY(180deg);
+            border-color: #4ecca3;
+        }
+        .card.flipped .emoji {
+            display: block;
+            transform: rotateY(180deg); /* Keeps the emoji facing the right way */
+        }
+        button {
+            margin-top: 30px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            background-color: #e94560;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        button:hover { background-color: #d13d56; }
+    </style>
+</head>
+<body>
+
+    <h1>Memory Match</h1>
+    <div class="stats">Moves: <span id="moves">0</span></div>
+    
+    <div class="grid" id="grid"></div>
+    
+    <button onclick="resetGame()">Restart Game</button>
+
+    <script>
+        // The symbols we are matching!
+        const symbols = ['☁️', '☁️', '🚂', '🚂', '🐍', '🐍', '🗄️', '🗄️', '🧠', '🧠', '🌐', '🌐', '💻', '💻', '🚀', '🚀'];
+        
+        let grid = document.getElementById('grid');
+        let movesDisplay = document.getElementById('moves');
+        let flippedCards = [];
+        let matchedCount = 0;
+        let moves = 0;
+
+        // Function to shuffle the cards randomly
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Set up the game board
+        function initGame() {
+            grid.innerHTML = ''; // Clear the board
+            matchedCount = 0;
+            moves = 0;
+            movesDisplay.textContent = moves;
+            flippedCards = [];
+
+            let shuffledSymbols = shuffle([...symbols]);
+
+            shuffledSymbols.forEach((symbol, index) => {
+                let card = document.createElement('div');
+                card.classList.add('card');
+                card.dataset.symbol = symbol;
+                
+                let emojiSpan = document.createElement('span');
+                emojiSpan.classList.add('emoji');
+                emojiSpan.textContent = symbol;
+                
+                card.appendChild(emojiSpan);
+                card.addEventListener('click', flipCard);
+                grid.appendChild(card);
+            });
+        }
+
+        // Handle clicking a card
+        function flipCard() {
+            // Prevent clicking more than 2 cards or clicking an already flipped card
+            if (flippedCards.length >= 2 || this.classList.contains('flipped')) return;
+
+            this.classList.add('flipped');
+            flippedCards.push(this);
+
+            if (flippedCards.length === 2) {
+                moves++;
+                movesDisplay.textContent = moves;
+                checkMatch();
+            }
+        }
+
+        // Check if the two flipped cards match
+        function checkMatch() {
+            let [card1, card2] = flippedCards;
+
+            if (card1.dataset.symbol === card2.dataset.symbol) {
+                // It's a match!
+                matchedCount += 2;
+                flippedCards = [];
+                
+                // Check for win
+                if (matchedCount === symbols.length) {
+                    setTimeout(() => alert(`Great job! You won in ${moves} moves!`), 300);
+                }
+            } else {
+                // Not a match, flip them back after a short delay
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    flippedCards = [];
+                }, 1000);
+            }
+        }
+
+        function resetGame() {
+            initGame();
+        }
+
+        // Start the game when the page loads
+        initGame();
+    </script>
+</body>
+</html>
